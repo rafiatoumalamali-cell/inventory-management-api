@@ -1,0 +1,29 @@
+# .gitignore for Inventory API
+
+# Database configuration (contains sensitive credentials)
+# IMPORTANT: Update config/database.php with your credentials before deployment
+# config/database.php
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log files
+*.log
+error_log
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# PHP
+vendor/
+composer.lock
