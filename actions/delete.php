@@ -11,12 +11,15 @@
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
+// Set CORS headers
+setCorsHeaders();
+
 // Set headers
 header('Content-Type: application/json');
 
 // Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    jsonResponse(false, null, "Method not allowed. Use POST.");
+    jsonResponse(false, null, "Method not allowed. Received: " . $_SERVER['REQUEST_METHOD'] . ". Use POST.");
 }
 
 try {

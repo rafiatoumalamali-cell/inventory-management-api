@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory API Tester</title>
+    <style>
+        body { font-family: monospace; max-width: 800px; margin: 20px auto; padding: 20px; background: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #333; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        button.delete { background: #dc3545; }
+        button.delete:hover { background: #c82333; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; max-height: 300px; }
+        .response-area { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Inventory API Tester</h1>
+
+    <!-- Create Item -->
+    <div class="card">
+        <h2>Create Item (POST)</h2>
+        <form id="createForm">
+            <label>Name:</label> <input type="text" name="name" value="Test Product" required>
+            <label>Category:</label> <input type="text" name="category" value="Testing" required>
+            <label>Quantity:</label> <input type="number" name="quantity" value="10" required>
+            <label>Price:</label> <input type="number" step="0.01" name="price" value="99.99" required>
+            <label>Supplier:</label> <input type="text" name="supplier" value="Test Supplier" required>
+            <button type="submit">Create Item</button>
+        </form>
+    </div>
+
+    <!-- Read All -->
+    <div class="card">
+        <h2>Read All Items (GET)</h2>
+        <button onclick="readAll()">Fetch All Inventory</button>
+    </div>
+
+    <!-- Read One -->
+    <div class="card">
+        <h2>Read One Item (GET)</h2>
+        <label>Item ID:</label> <input type="number" id="readId" value="1">
+        <button onclick="readOne()">Fetch Item</button>
+    </div>
+
+    <!-- Update Item -->
+    <div class="card">
+        <h2>Update Item (POST)</h2>
+        <form id="updateForm">
+            <label>ID:</label> <input type="number" name="id" required>
+            <label>Name:</label> <input type="text" name="name" required>
+            <label>Category:</label> <input type="text" name="category" required>
+            <label>Quantity:</label> <input type="number" name="quantity" required>
+            <label>Price:</label> <input type="number" step="0.01" name="price" required>
+            <label>Supplier:</label> <input type="text" name="supplier" required>
+            <button type="submit">Update Item</button>
+        </form>
+    </div>
+
+    <!-- Delete Item -->
+    <div class="card">
+        <h2>Delete Item (POST)</h2>
+        <label>Item ID:</label> <input type="number" id="deleteId">
+        <button class="delete" onclick="deleteItem()">Delete Item</button>
+    </div>
+
+    <!-- Response Area -->
+    <div class="card response-area" id="responseArea">
+        <h2>Response</h2>
+        <pre id="output"></pre>
+    </div>
+
+    <script>
+        const API_BASE = 'actions/';
+
+        function showResponse(data) {
+            const area = document.getElementById('responseArea');
+            const output = document.getElementById('output');
+            area.style.display = 'block';
+            output.textContent = JSON.stringify(data, null, 2);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        // Create
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const res = await fetch(API_BASE + 'create.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                showResponse(data);
+                if(data.success) readAll(); // Refresh list
+            } catch (err) { showResponse({error: err.message}); }
+        });
+
+        // Read All
+        async function readAll() {
+            try {
+                const res = await fetch(API_BASE + 'read_all.php');
+                const data = await res.json();
+                showResponse(data);
+            } catch (err) { showResponse({error: err.message}); }
+        }
+
+        // Read One
+        async function readOne() {
+            const id = document.getElementById('readId').value;
+            try {
+                const res = await fetch(API_BASE + 'read_one.php?id=' + id);
+                const data = await res.json();
+                showResponse(data);
+                
+                // Prefill update form if found
+                if(data.success && data.data) {
+                    const f = document.forms.updateForm;
+                    f.id.value = data.data.id;
+                    f.name.value = data.data.name;
+                    f.category.value = data.data.category;
+                    f.quantity.value = data.data.quantity;
+                    f.price.value = data.data.price;
+                    f.supplier.value = data.data.supplier;
+                }
+            } catch (err) { showResponse({error: err.message}); }
+        }
+
+        // Update
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const res = await fetch(API_BASE + 'update.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                showResponse(data);
+                if(data.success) readAll(); // Refresh list
+            } catch (err) { showResponse({error: err.message}); }
+        });
+
+        // Delete
+        async function deleteItem() {
+            const id = document.getElementById('deleteId').value;
+            if(!confirm('Are you sure you want to delete item ' + id + '?')) return;
+            
+            const formData = new FormData();
+            formData.append('id', id);
+
+            try {
+                const res = await fetch(API_BASE + 'delete.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                showResponse(data);
+                if(data.success) readAll(); // Refresh list
+            } catch (err) { showResponse({error: err.message}); }
+        }
+    </script>
+</body>
+</html>

@@ -10,6 +10,9 @@
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
+// Set CORS headers
+setCorsHeaders();
+
 // Set headers
 header('Content-Type: application/json');
 
